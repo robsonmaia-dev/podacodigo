@@ -1,0 +1,1 @@
+from .gerador import garantir_icones, gerar_todos
