@@ -5,21 +5,32 @@ import tempfile
 from pathlib import Path
 from typing import Optional
 
-
-def encontrar_executavel_edge() -> str:
+def encontrar_navegador_chromium() -> str:
+    # Candidatos no PATH (Linux e Windows)
     candidatos = [
-        os.path.expandvars(r"%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe"),
-        os.path.expandvars(r"%ProgramFiles%\Microsoft\Edge\Application\msedge.exe"),
-        os.path.expandvars(r"%LocalAppData%\Microsoft\Edge\Application\msedge.exe"),
+        "msedge",
+        "chromium",
+        "chromium-browser",
+        "google-chrome",
+        "google-chrome-stable",
+        "brave-browser",
     ]
-    for c in candidatos:
-        if os.path.isfile(c):
-            return c
-    caminho = shutil.which("msedge") or shutil.which("chrome")
-    if caminho:
-        return caminho
-    raise RuntimeError("Navegador Microsoft Edge não foi localizado.")
+    for nome in candidatos:
+        caminho = shutil.which(nome)
+        if caminho:
+            return caminho
 
+    # Caminhos padrão no Windows caso não esteja no PATH
+    caminhos_windows = [
+        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    ]
+    for caminho_win in caminhos_windows:
+        if os.path.exists(caminho_win):
+            return caminho_win
+
+    raise RuntimeError("Nenhum navegador Chromium (Edge, Chromium ou Chrome) foi localizado.")
 
 def renderizar_svg_para_png(
     svg_content: str,
@@ -30,7 +41,7 @@ def renderizar_svg_para_png(
 ):
     w = width or size
     h = height or size
-    edge_exe = encontrar_executavel_edge()
+    edge_exe = encontrar_navegador_chromium()
     temp_dir = Path(tempfile.mkdtemp())
     temp_html = temp_dir / "render.html"
 
